@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Air strings</title>
+<meta name="claude:search" content="A musical instrument played in the air in front of a webcam. Pinch with both hands and pull apart to stretch a glowing string, then flick a fingertip through it to pluck it; longer strings sound lower. Also plays by touch or mouse. Similar to an air harp, air guitar or laser harp.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Air strings">
+<meta name="theme-color" content="#3a0f1a">
+<link rel="icon" href="data:,">
+<style>
+:root{--stage:#3a0f1a;--deep:#22070e;--cream:#fff3df;--soft:#e3bfb4;--go:#ffd35c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;background:var(--stage);color:var(--cream);
+  font:500 16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color-scheme:dark}
+#stage{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 35%,#5b1a29,var(--stage) 55%,var(--deep))}
+video,canvas{position:absolute;inset:0;width:100%;height:100%}
+video{object-fit:cover;transform:scaleX(-1);opacity:0;transition:opacity .4s;filter:brightness(.72)}
+.live video{opacity:1}
+canvas{touch-action:none;cursor:crosshair}
+#top{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:calc(env(safe-area-inset-left) + 22px);right:22px;pointer-events:none;text-shadow:0 1px 8px #22070ecc}
+h1{margin:0;font-size:clamp(28px,4.5vw,46px);line-height:1.05;font-weight:700}
+#tip{margin:8px 0 0;max-width:34em;font-size:17px}
+.live h1{display:none}
+.live #tip{margin:0;max-width:min(26em,calc(100vw - 350px));font-size:clamp(21px,2.4vw,30px);line-height:1.25;font-weight:700}
+.cam{display:none}.live .cam{display:block}
+#go{pointer-events:auto;margin-top:16px;padding:0 24px;min-height:52px;font-size:18px;font-weight:700;background:var(--go);color:#2b0a12;border:0}
+.live #go,.busy #go{display:none}
+#load{display:none;margin-top:16px;width:min(320px,70vw)}
+.busy #load{display:block}
+#load i{display:block;height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden}
+#load b{display:block;height:100%;width:0;background:var(--go)}
+#load span{display:block;margin-top:6px;font-size:15px}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:calc(100vw - 24px)}
+button,select{font:inherit;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid #fff3df40;background:#22070ed9;color:var(--cream);cursor:pointer}
+select{appearance:none;-webkit-appearance:none;text-align:center}
+button[aria-pressed=true]{background:var(--cream);color:#2b0a12}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#log{position:absolute;right:calc(env(safe-area-inset-right) + 14px);top:calc(env(safe-area-inset-top) + 14px);width:270px;padding:10px 12px;background:#120308d9;border-radius:10px;font:13px/1.5 ui-monospace,Menlo,monospace;pointer-events:none;display:none}
+.live #log.on{display:block}
+#log p{margin:0;display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+#log p:first-child{color:var(--go)}
+#log p+p{color:var(--soft)}
+@media(max-width:900px){.live #tip{max-width:none}.live #log{top:calc(env(safe-area-inset-top) + 112px)}}
+@media(max-width:600px){#log{width:226px}#tip{font-size:16px}button,select{padding:0 12px}}
+claude-share:not(:defined){display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="canvas" aria-label="Playing area: strings you can pluck"></canvas>
+</div>
+<div id="log" aria-hidden="true"></div>
+<div id="top">
+  <h1>Air strings</h1>
+  <p id="tip" role="status">Swipe across the strings to play. Put two fingers down together and spread them to stretch a new one.</p>
+  <button id="go">Play with my hands</button>
+  <div id="load"><i><b id="fill"></b></i><span id="stateText">Loading hand tracking</span></div>
+</div>
+<div id="bar">
+  <select id="scale" aria-label="Scale" autocomplete="off"></select>
+  <button id="harp">New harp</button>
+  <button id="undo">Undo</button>
+  <button id="clear">Clear</button>
+  <button id="lock" aria-pressed="false">Lock</button>
+  <select id="ease" class="cam" aria-label="Pinch sensitivity" autocomplete="off"><option value="0.8">Firm pinch</option><option value="1" selected>Normal pinch</option><option value="1.25">Easy pinch</option></select>
+  <button id="track" class="cam" aria-pressed="true">Tracking</button>
+  <button id="off" class="cam">Camera off</button>
+  <claude-share></claude-share>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

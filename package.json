@@ -1,0 +1,15 @@
+{
+  "name": "air-strings",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A string instrument you play in the air, in front of a camera.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/gestures.test.mjs test/tuning.test.mjs",
+    "bench": "node test/bench.mjs",
+    "build": "node build.mjs index.built.html"
+  }
+}
