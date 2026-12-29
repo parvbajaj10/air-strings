@@ -19,7 +19,7 @@ Open the link in Safari or Chrome, tap **Play with my hands**, and allow the cam
 
 | To | With your hands | On the screen |
 |---|---|---|
-| Make a string | Pinch with both hands, pull apart, let go | Put two fingers down together and spread them, or drag with a mouse |
+| Make a string | Pinch firmly with both hands, fingertips touching, pull apart, let go | Put two fingers down together and spread them, or drag with a mouse |
 | Play | Flick a fingertip through it. Faster is louder and brighter | Swipe across it, or move the mouse over it |
 | Retune | Pinch one end and move it | Drag one end |
 | Remove | Pinch one end and drop it in the bin | Drag one end to the bin |
@@ -27,7 +27,6 @@ Open the link in Safari or Chrome, tap **Play with my hands**, and allow the cam
 
 - **Scales:** Hirajoshi (C D E♭ G A♭), Bhupali, minor pentatonic, Bhairav and major.
 - **Lock** lets your hands play without moving or adding strings.
-- **Pinch sensitivity** can be firm, normal or easy.
 - Your strings and scale are remembered on the device. **Undo** goes back 40 steps.
 
 Use the built-in speaker or wired headphones. Bluetooth adds a delay you will notice.
@@ -61,12 +60,12 @@ PROJECT=your-project ./deploy.sh
 
 [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) finds 21 points on each hand in every camera frame. The engine turns those into gestures:
 
-- **Pinch:** the gap between thumb and index tips, in hand sizes, including depth. An edge-on hand can look pinched in a flat picture. A pinch must last two frames, so one blurred frame cannot start or end it.
+- **Pinch:** the gap between thumb and index tips, in hand sizes, including depth. An edge-on hand can look pinched in a flat picture. It takes touching fingertips to start a pinch, but a looser grip keeps it, so a string is not dropped halfway. Both must last two frames, so one blurred frame changes nothing.
 - **Pluck:** a fast fingertip plays the moment it crosses a string. A slow one must come clearly out of the other side, so a finger resting on a string stays silent.
 - **One stroke, one note:** four fingers sweeping through a string together play it once.
 - **Pitch:** 24 notes, chosen by length as a share of the screen's diagonal, so every screen size behaves alike.
 
-MediaPipe also offers 3D "world" points, which sound like the better choice for pinches. On photos of real hands they put visibly touching fingertips up to 0.74 hand sizes apart, so this uses image points with depth instead, where touching fingers read 0.15 to 0.25.
+MediaPipe also offers 3D "world" points, which sound like the better choice for pinches. On photos of real hands they put visibly touching fingertips up to 0.74 hand sizes apart, so this uses image points with depth instead, where touching fingers read 0.15 to 0.20.
 
 ## How accurate is it?
 
@@ -74,12 +73,14 @@ MediaPipe also offers 3D "world" points, which sound like the better choice for 
 
 | | First version | Now |
 |---|---|---|
-| Turning, relaxed hand mistaken for a pinch | 35% | 2.5% |
+| Turning, relaxed hand mistaken for a pinch | 35% | 1% |
 | Slow plucks missed | 2.8% | 0% |
 | Normal open-hand flick plays a string exactly once | 0% | 98.5% |
-| Two-hand stretch makes the right note | 100% | 100% |
+| Two-hand stretch makes the right note, first try | 100% | 98.3% |
 
-These are simulation results, not measurements of people playing. The pinch threshold was checked against 11 hands in photos, only four of them pinching.
+The stretch figure dropped on purpose: a firmer pinch means a rare second try, in return for far fewer accidental strings.
+
+These are simulation results, not measurements of people playing. The pinch threshold was checked against 11 hands in photos, only three of them pinching firmly.
 
 **Known limits**
 

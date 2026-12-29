@@ -36,13 +36,12 @@ function hush() { sound.hush(); wobble.clear(); }
 let keeping = 0;
 function keep() {
   clearTimeout(keeping);
-  keeping = setTimeout(() => { try { localStorage.setItem('air-strings', JSON.stringify({ scale: engine.scale, ease: engine.pinchEase, strings: engine.snapshot() })); } catch {} }, 300);
+  keeping = setTimeout(() => { try { localStorage.setItem('air-strings', JSON.stringify({ scale: engine.scale, strings: engine.snapshot() })); } catch {} }, 300);
 }
 function recall() {
   let was = null;
   try { was = JSON.parse(localStorage.getItem('air-strings')); step = localStorage.getItem('air-strings-learnt') ? 3 : 0; } catch {}
   if (was && Object.hasOwn(SCALES, was.scale)) engine.scale = was.scale;
-  if (was && [0.8, 1, 1.25].includes(was.ease)) engine.pinchEase = was.ease;
   if (Array.isArray(was?.strings)) engine.restore(was.strings.slice(0, 16), -1000); else engine.harp(-1000);
 }
 
@@ -289,7 +288,6 @@ async function stayAwake() { try { await navigator.wakeLock?.request('screen'); 
 // ---- controls ----
 for (const [k, s] of Object.entries(SCALES)) $('scale').add(new Option(s.name, k));
 $('scale').onchange = e => { engine.setScale(e.target.value); keep(); if (sound.ctx) for (const s of engine.strings) sound.warm(engine.midi(s)); };
-$('ease').onchange = e => { engine.pinchEase = Number(e.target.value); keep(); };
 $('harp').onclick = harp;
 $('undo').onclick = () => { if (!engine.undo(performance.now() - 1000)) tell('Nothing to undo.', 2000); keep(); };
 $('clear').onclick = () => { hush(); engine.clear(); keep(); };
@@ -318,7 +316,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 new ResizeObserver(resize).observe($('stage'));
-resize(); recall(); $('scale').value = engine.scale; $('ease').value = String(engine.pinchEase);
-addEventListener('pageshow', () => { $('scale').value = engine.scale; $('ease').value = String(engine.pinchEase); });
+resize(); recall(); $('scale').value = engine.scale;
+addEventListener('pageshow', () => { $('scale').value = engine.scale; });
 requestAnimationFrame(frame);
 window.airStrings = { engine, sound, get landmarker() { return landmarker; } };

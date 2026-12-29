@@ -110,7 +110,7 @@ test('crossing maths', () => {
 });
 
 
-test('real hands, measured from photos: touching fingers pinch, edge-on and open hands do not', () => {
+test('real hands, measured from photos: touching fingers pinch; loose, edge-on and open hands do not', () => {
   for (const [i, { pinched, points }] of JSON.parse(readFileSync(new URL('real-hands.json', import.meta.url))).entries()) {
     const { e, of } = rig(), pts = points.map(([x, y, z]) => ({ x, y, z }));
     for (let t = 0; t < 300; t += 33) e.update([pts], t);

@@ -12,9 +12,9 @@ export const SCALES = {
 export const NOTES = 24, MAX_STRINGS = 16;
 const SHORT = 0.045, LONG = 0.7;                        // string lengths that give the top and bottom note
 const NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
-// Thumb to index gap in hand sizes, depth included. In real photos touching fingers read 0.15 to 0.25,
-// and an edge-on hand whose fingers only look joined reads 0.33 or more.
-const PINCH_ON = 0.28, PINCH_OFF = 0.42, FLAT_ON = 0.3, FLAT_OFF = 0.42;
+// Thumb to index gap in hand sizes, depth included. Firm to start, so only fingers that really touch count
+// (0.15 to 0.20 in photos), but forgiving to hold, so a string is not dropped halfway through a pull.
+const PINCH_ON = 0.224, PINCH_OFF = 0.42, FLAT_ON = 0.24, FLAT_OFF = 0.42;
 const HOLD_MS = 30;                                     // a pinch or a release must last this long to count
 const LOST_MS = 260, REST_MS = 200, REPEAT_MS = 70;
 const SURE = 0.25, JUMP = 0.33;                         // faster than SURE plays the moment it crosses
@@ -65,7 +65,6 @@ export class Engine {
     this.emit = emit; this.strings = []; this.hands = []; this.pointers = new Map();
     this.draft = null; this.scale = 'hirajoshi'; this.w = 1; this.h = 1; this.diag = 1; this.ids = 0;
     this.locked = false; this.past = [];
-    this.pinchEase = 1;                                  // above 1, looser pinches count
     this.beat = 33; this.lastT = null;                  // usual time between camera frames
   }
 
@@ -231,7 +230,7 @@ export class Engine {
     if (h.fist !== null && !h.hushed && t - h.fist > 220) { h.hushed = true; this.emit('hush', { h }); }
     if (!fist) h.hushed = false;
 
-    const k = this.pinchEase, wants = h.pinch ? !(h.gap > PINCH_OFF * k || flat > FLAT_OFF * k) : !fist && h.gap < PINCH_ON * k && flat < FLAT_ON * k;
+    const wants = h.pinch ? !(h.gap > PINCH_OFF || flat > FLAT_OFF) : !fist && h.gap < PINCH_ON && flat < FLAT_ON;
     if (wants === h.pinch) h.since = null; else h.since ??= t;
     const held = h.since !== null && t - h.since >= HOLD_MS;
     if (h.pinch && held) this.release(h, t);
